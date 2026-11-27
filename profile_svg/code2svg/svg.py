@@ -272,7 +272,7 @@ def create_path(
 
 def create_use(
     definition: str,
-    attributes: dict[str, str] = {},
+    attributes: dict[str, str],
     body: list[SVGNode] | None = None,
 ) -> SVGNode:
     """
@@ -293,7 +293,8 @@ def create_use(
     :rtype: SVGNode
     """
 
-    attributes['href'] = definition
+    # copy attributes to avoid shared state
+    attributes = {**attributes, 'href': definition}
 
     return SVGNode('use', attributes, body)
 
