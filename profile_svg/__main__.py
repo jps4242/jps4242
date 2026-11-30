@@ -254,7 +254,7 @@ def main():
             ],
             [
                 *([space] * 12),
-                Token('databases', colors.string),
+                Token('databases', colors.property),
                 punctuation.colon,
                 space,
                 punctuation.square_bracket_open,
