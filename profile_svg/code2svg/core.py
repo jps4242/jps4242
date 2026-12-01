@@ -267,21 +267,18 @@ class SVGCode:
         :rtype: float
         """
 
-        longest_line = 0
-        for area in self.areas:
-            for line in area.lines:
-                line_length = 0
-                for token in line:
-                    line_length += sum(
-                        [
-                            self._get_glyph_width(ord(character))
-                            for character in token.text
-                        ]
-                    )
-                if line_length > longest_line:
-                    longest_line = line_length
-
-        return longest_line
+        return max(
+            (
+                sum(
+                    self._get_glyph_width(ord(character))
+                    for token in line
+                    for character in token.text
+                )
+                for area in self.areas
+                for line in area.lines
+            ),
+            default=0
+        )
 
     def _get_height(self) -> int | float:
         """
@@ -472,7 +469,7 @@ class SVGCode:
         current_x = 0
         current_y = 0
 
-        widths = []
+        line_number_widths = []
 
         for area in self.areas:
             current_y += area.padding_top
@@ -651,7 +648,7 @@ class SVGCode:
                     body.append(text_element)
                 current_y += self.line_factor * self.line_height
 
-            widths.append(self._get_width() + widest_line_number)
+            line_number_widths.append(widest_line_number)
             height = (
                 self.line_height
                 * self.line_factor
@@ -660,7 +657,7 @@ class SVGCode:
             )
             current_y += area.padding_bottom
 
-        width = max(widths, default=0)
+        width = max(line_number_widths, default=0) + self._get_width()
 
         current_y = 0
         for area in self.areas:
