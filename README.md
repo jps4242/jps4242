@@ -20,3 +20,13 @@ Hi, I'm jps4242, a passionate full-stack developer and sysadmin!
 
 - [GitHub](https://github.com/jps4242)
 - [jCloud Gitea](https://gitea.jcloud-services.ddns.net/jakob.scheid)
+
+
+<hr style="margin: 54px 0 24px;">
+<p align="center" style="text-align: center">
+    No machines were harmed in the making of this README.<br>
+</p>
+
+<p align="center" style="text-align: center">
+    <i style="color: gray">Probably.</i>
+</p>
