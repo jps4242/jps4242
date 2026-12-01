@@ -644,7 +644,6 @@ class SVGCode:
                         y=current_y + (self.line_height * self.line_factor) / 2,
                     )
                     text_element.attributes['xml:space'] = 'preserve'
-                    text_element.format = False
                     text_element.attributes['opacity'] = 0
                     # compatibility with renderers which do not support fill
                     # to ensure invisibility of the text element

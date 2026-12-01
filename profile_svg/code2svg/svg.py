@@ -23,17 +23,11 @@ class SVGNode:
     :param body: The body of the node as a list of other SVG nodes.
                  If it is ``None``, the node will have no body.
     :type body: list[SVGNode | str] | None
-    :param format: Indicates whether the node may be formatted when converting
-                   the node to a string using pretty output. Setting it to
-                   ``False`` does not make sense if the node body does not
-                   contain text nodes.
-    :type format: bool
     """
 
     tag: str
     attributes: dict[str, str]
     body: list[SVGNode | str] | None = None
-    format: bool = True
 
     def to_string(self, pretty: bool = False) -> str:
         """
@@ -55,8 +49,7 @@ class SVGNode:
             node: SVGNode,
             level: int = 0,
         ) -> str:
-            str_repr = level * ('    ' if pretty else '')
-            str_repr += f'<{node.tag}'
+            str_repr = f'<{node.tag}'
             for key, value in node.attributes.items():
                 value = str(value) \
                     .replace('&', '&amp;') \
@@ -67,35 +60,34 @@ class SVGNode:
                 if pretty:
                     str_repr += ' '
                 str_repr += '/>'
-                if pretty:
-                    str_repr += '\n'
             else:
                 str_repr += '>'
-                if pretty and node.format:
-                    str_repr += '\n'
+                last_is_string = False
                 for element in node.body:
-                    if not isinstance(element, type(self)):
-                        element = element \
-                            .replace('&', '&amp;') \
-                            .replace('<', '&lt;') \
-                            .replace('>', '&gt;')
-                    if pretty and node.format:
-                        if isinstance(element, type(self)):
-                            str_repr += convert_svg_node_to_string(element, level + 1)
+                    if isinstance(element, type(self)):
+                        if pretty:
+                            if not last_is_string:
+                                str_repr += '\n' + '    ' * (level + 1)
+                            str_repr += convert_svg_node_to_string(
+                                element, level + 1
+                            )
+                            last_is_string = False
                         else:
-                            node_str_repr = ''
-                            lines = (str(element).split('\n'))
-                            for line in lines:
-                                node_str_repr += (level + 1) * '    '
-                                node_str_repr += line
-                            str_repr += node_str_repr.strip('\n') + '\n'
+                            str_repr += str(element)
                     else:
-                        str_repr += str(element)
-                str_repr += level * ('    ' if pretty and node.format else '')
+                        str_repr += (
+                            str(element)
+                            .replace('&', '&amp;')
+                            .replace('<', '&lt;')
+                            .replace('>', '&gt;')
+                        )
+                        last_is_string = True
+                if not last_is_string and pretty and node.body:
+                        str_repr += '\n' + '    ' * (level)
                 str_repr += f'</{node.tag}>'
-                if pretty:
-                    str_repr += '\n'
+
             return str_repr
+
 
         return convert_svg_node_to_string(self)
 
