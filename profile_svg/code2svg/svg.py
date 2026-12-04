@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
+from decimal import Decimal
 
 __all__ = [
     'SVGNode',
@@ -8,6 +9,8 @@ __all__ = [
     'create_use',
     'create_style',
     'create_text',
+    'create_animate',
+    'create_set',
 ]
 
 
@@ -334,3 +337,80 @@ def create_text(
     if y is not None:
         attributes['y'] = y
     return SVGNode('text', attributes, [text])
+
+def create_animate(
+    attribute_name: str,
+    *,
+    start_value: str,
+    end_value: str,
+    duration: Decimal | int | None = None,
+    start_time: Decimal | int | None = None,
+    end_time: Decimal | int | None = None,
+) -> SVGNode:
+    """
+    Creates an SVG animation element (``<animate>``).
+
+    :param attribute_name: The name of the attribute to be animated.
+    :type attribute_name: str
+    :param start_value: The start value of the animation.
+    :type start_value: str
+    :param end_value: The end value of the animation.
+    :type end_value: str
+    :param duration: The duration of the animation in seconds.
+    :type duration: Decimal | int | None
+    :param start_time: The start time of the animation in seconds. If
+                       ``None``, no start time will be specified.
+    :type start_time: Decimal | int | None
+    :param end_time: The end time of the animation in seconds. If ``None``, no
+                     end time will be specified.
+    :type end_time: Decimal | int | None
+
+    :return: The SVG animation element.
+    :rtype: SVGNode
+    """
+
+    attributes = {
+        'attributeName': attribute_name,
+        'from': start_value,
+        'to': end_value,
+    }
+
+    if duration is not None:
+        attributes['dur'] = f'{duration}s'
+    if start_time is not None:
+        attributes['begin'] = f'{start_time}s'
+    if end_time is not None:
+        attributes['end'] = f'{end_time}s'
+
+    return SVGNode('animate', attributes)
+
+def create_set(
+    attribute_name: str,
+    *,
+    value: str,
+    time: Decimal | int | None = None,
+) -> SVGNode:
+    """
+    Creates an SVG set element (``<set>``).
+
+    :param attribute_name: The name of the attribute to be set.
+    :type attribute_name: str | None
+    :param value: The value the attribute should be set to.
+    :type value: str
+    :param time: The point in time in seconds at which the attribute will be
+                 set.
+    :type time: Decimal | int | None
+
+    :return: The SVG set element.
+    :rtype: SVGNode
+    """
+
+    attributes = {
+        'attributeName': attribute_name,
+        'to': value,
+    }
+
+    if time is not None:
+        attributes['begin'] = f'{time}s'
+
+    return SVGNode('set', attributes)
