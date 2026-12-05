@@ -55,6 +55,7 @@ exist and be a regular file.
 | `-f`, `--font-file` | TrueType font file used to create the glyph paths. Required. |
 | `-p`, `--pretty` | Format the SVG with line breaks and indentation. |
 | `-a`, `--accessibility` | Include invisible text for tools such as screen readers. |
+| `-C`, `--no-css` | Use native SVG animations rather than CSS animations. |
 
 ## `code2svg`
 
