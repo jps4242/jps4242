@@ -10,7 +10,9 @@ from .animations import (
 from .fonts import FontConverter
 from .svg import (
     SVGNode,
+    create_animate,
     create_path,
+    create_set,
     create_style,
     create_svg,
     create_text,
@@ -374,9 +376,13 @@ class SVGCode:
 
         return dict(sorted(defs.items())), characters_with_unique_color
 
-    def render(self) -> SVGNode:
+    def render(self, *, allow_css: bool = True) -> SVGNode:
         """
         Renders the code and returns it as an SVG.
+
+        :param allow_css: Indicates whether CSS is allowed. CSS is only used
+                          for animations. Default is ``True``.
+        :type allow_css: bool
 
         :return: The code as an SVG.
         :rtype: SVGNode
@@ -389,13 +395,14 @@ class SVGCode:
         body = [
             SVGNode('defs', {}, character_map.values()),
         ]
+        get_class_name_for_fade_in_duration = None
         if any(area.animation for area in self.areas):
             animation_fade_in_durations = list(set(
                 area.animation_fade_in_duration
                 for area in self.areas
                 if area.animation and area.is_animated()
             ))
-            if animation_fade_in_durations:
+            if animation_fade_in_durations and allow_css:
                 css = '@keyframes f{from{opacity:0}to{opacity:1}}'
                 animation_fade_in_durations.sort()
                 unique_animation_fade_in_duration = len(
@@ -458,8 +465,6 @@ class SVGCode:
                         if not unique_animation_fade_in_duration:
                             return f' {classes[duration]}'
                     return ''
-        else:
-            get_class_name_for_fade_in_duration = None
 
         def compress_number(value: float) -> float:
             return round(
@@ -519,19 +524,49 @@ class SVGCode:
                         glyph_width = self._get_glyph_width(character_ord)
 
                         use_attributes = {}
+                        use_body = []
                         if area.animate_line_numbers and area.animation:
-                            # set attributes for line number animation
-                            use_attributes['class'] = (
-                                'c'
-                                + get_class_name_for_fade_in_duration(
-                                    area.animation_fade_in_duration
+                            if allow_css:
+                                # set attributes for line number animation
+                                use_attributes['class'] = (
+                                    'c'
+                                    + get_class_name_for_fade_in_duration(
+                                        area.animation_fade_in_duration
+                                    )
                                 )
-                            )
-                            use_attributes['style'] = (
-                                'animation-delay:'
-                                + str(get_animation_delay(animation_index))
-                                + 's'
-                            )
+                                use_attributes['style'] = (
+                                    'animation-delay:'
+                                    + str(get_animation_delay(animation_index))
+                                    + 's'
+                                )
+                            else:
+                                use_attributes['opacity'] = '0'
+                                if area.animation_fade_in_duration:
+                                    animate = create_animate(
+                                        'opacity',
+                                        start_value='0',
+                                        end_value='1',
+                                        start_time=str(
+                                            get_animation_delay(animation_index)
+                                        ),
+                                        duration=area.animation_fade_in_duration
+                                    )
+                                    animate.attributes['calcMode'] = 'spline'
+                                    animate.attributes['keyTimes'] = '0;1'
+                                    animate.attributes['keySplines'] = '0.25 0.1 0.25 1'
+                                    animate.attributes['fill'] = 'freeze'
+                                    use_body.append(animate)
+                                else:
+                                    use_body.append(
+                                        create_set(
+                                            'opacity',
+                                            value='1',
+                                            time=get_animation_delay(
+                                                animation_index
+                                            ),
+                                        )
+                                    )
+
                             animation_index += 1
                         if line_digit not in characters_with_unique_color:
                             # set character color if it is not None
@@ -552,6 +587,7 @@ class SVGCode:
                                     create_use(
                                         f'#c{character_ord}',
                                         use_attributes,
+                                        use_body or None,
                                     )
                                 ],
                                 root=False,
@@ -583,20 +619,51 @@ class SVGCode:
                         glyph_width = self._get_glyph_width(character_ord)
 
                         use_attributes = {}
+                        use_body = []
                         if area.animation:
-                            # set attributes for animation
-                            use_attributes['class'] = (
-                                'c'
-                                + get_class_name_for_fade_in_duration(
-                                    area.animation_fade_in_duration
+                            if get_class_name_for_fade_in_duration is not None:
+                                # set attributes for animation
+                                use_attributes['class'] = (
+                                    'c'
+                                    + get_class_name_for_fade_in_duration(
+                                        area.animation_fade_in_duration
+                                    )
                                 )
-                            )
-                            use_attributes['style'] = (
-                                f'animation-delay:'
-                                + str(get_animation_delay(animation_index))
-                                + 's'
-                            )
+                                use_attributes['style'] = (
+                                    f'animation-delay:'
+                                    + str(get_animation_delay(animation_index))
+                                    + 's'
+                                )
+                            else:
+                                use_attributes['opacity'] = '0'
+                                if area.animation_fade_in_duration:
+                                    animate = create_animate(
+                                        'opacity',
+                                        start_value='0',
+                                        end_value='1',
+                                        start_time=str(
+                                            get_animation_delay(animation_index)
+                                        ),
+                                        duration=area.animation_fade_in_duration
+                                    )
+                                    animate.attributes['calcMode'] = 'spline'
+                                    animate.attributes['keyTimes'] = '0;1'
+                                    animate.attributes['keySplines'] = '0.25 0.1 0.25 1'
+                                    animate.attributes['fill'] = 'freeze'
+                                    use_body.append(animate)
+                                else:
+                                    use_body.append(
+                                        create_set(
+                                            'opacity',
+                                            value='1',
+                                            time=str(
+                                                get_animation_delay(animation_index)
+                                            ),
+                                        )
+                                    )
+
                             animation_index += 1
+
                         if character not in characters_with_unique_color:
                             # set character color if it is not None
                             color = (
@@ -616,6 +683,7 @@ class SVGCode:
                                     create_use(
                                         f'#c{character_ord}',
                                         use_attributes,
+                                        use_body or None,
                                     )
                                 ],
                                 root=False,

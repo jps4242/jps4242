@@ -775,7 +775,7 @@ def main():
         line_height=17,
         line_factor=1.45,
         accessibility=config.accessibility,
-    ).render()
+    ).render(allow_css=config.css)
 
     config.output_file.write_text(svg.to_string(config.pretty_output))
 

@@ -20,12 +20,17 @@ class Config:
     :param accessibility: Indicates whether the text in the SVG should be
                           accessible to tools such as screen readers.
     :type accessibility: bool
+    :param css: Indicates whether CSS is allowed to appear in the SVG output.
+                The result looks the same, regardless whether CSS is allowed
+                or not.
+    :type css: bool
     """
 
     output_file: pathlib.Path
     font_file: pathlib.Path
     pretty_output: bool
     accessibility: bool = False
+    css: bool = True
 
 
 def _existing_file(value: str) -> pathlib.Path:
@@ -114,11 +119,21 @@ def parse_config() -> Config:
             'Make text in the SVG accessible to tools such as screen readers'
         ),
     )
+    argument_parser.add_argument(
+        '-C',
+        '--no-css',
+        action='store_true',
+        help=(
+            'Do not use CSS in the SVG output. There is no difference in cont'
+            'ent when CSS is disabled.'
+        ),
+    )
     args = argument_parser.parse_args()
 
     return Config(
         output_file=args.output,
         font_file=args.font_file,
         pretty_output=args.pretty,
-        accessibility=args.accessibility
+        accessibility=args.accessibility,
+        css=not args.no_css,
     )
