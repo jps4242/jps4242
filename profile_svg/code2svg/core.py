@@ -587,7 +587,7 @@ class SVGCode:
                                     create_use(
                                         f'#c{character_ord}',
                                         use_attributes,
-                                        use_body,
+                                        use_body or None,
                                     )
                                 ],
                                 root=False,
@@ -683,7 +683,7 @@ class SVGCode:
                                     create_use(
                                         f'#c{character_ord}',
                                         use_attributes,
-                                        use_body,
+                                        use_body or None,
                                     )
                                 ],
                                 root=False,
