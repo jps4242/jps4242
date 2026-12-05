@@ -551,6 +551,9 @@ class SVGCode:
                                         ),
                                         duration=area.animation_fade_in_duration
                                     )
+                                    animate.attributes['calcMode'] = 'spline'
+                                    animate.attributes['keyTimes'] = '0;1'
+                                    animate.attributes['keySplines'] = '0.25 0.1 0.25 1'
                                     animate.attributes['fill'] = 'freeze'
                                     use_body.append(animate)
                                 else:
@@ -643,6 +646,9 @@ class SVGCode:
                                         ),
                                         duration=area.animation_fade_in_duration
                                     )
+                                    animate.attributes['calcMode'] = 'spline'
+                                    animate.attributes['keyTimes'] = '0;1'
+                                    animate.attributes['keySplines'] = '0.25 0.1 0.25 1'
                                     animate.attributes['fill'] = 'freeze'
                                     use_body.append(animate)
                                 else:
